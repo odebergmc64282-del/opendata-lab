@@ -1,4 +1,4 @@
-# OpenData Lab 1.0 — 四人团队开发与 GitHub 协作规范
+# OpenData Lab 1.0 — 团队开发与 GitHub 协作规范
 
 > 文档编号：OD-STANDARD-001  
 > 版本：v1.0.0  
@@ -18,7 +18,7 @@
 
 | 成员 | 主模块 | 负责文件 | 对其他成员的交付 |
 |---|---|---|---|
-| A（初学者） | 数据采集 | `collector.py`、`scripts/refresh.py`、`test_collector.py` | Open-Meteo 原始 JSON `dict` |
+| A（初学者） | 数据采集 | `collector.py`、`scripts/refresh.py`、`test_collector.py`、`test_refresh_cli.py` | Open-Meteo 原始 JSON `dict`、CLI 及 Windows 任务计划 |
 | B（有基础） | 数据清洗与分析 | `cleaner.py`、`analytics.py`、`test_cleaner.py`、`test_analytics.py`、CI 工作流 | 向 C 提供六字段 `list[dict]`，向 D 提供按城市分析结果，维护契约 |
 | C（有基础） | 数据库与集成 | `repository.py`、`pipeline.py`、`test_repository.py`、`test_pipeline.py`、公共配置及工程初始化 | 数据保存、条件查询，向 A/D 提供 `refresh_city()` |
 | D（初学者） | 可视化界面 | `dashboard.py`、`app.py`、`test_dashboard.py` | Streamlit 页面、图表和 CSV，使用 C 的查询/刷新及 B 的分析结果 |
@@ -26,9 +26,20 @@
 - C 负责 `pyproject.toml`、可编辑安装和 `dev` 依赖、主流程集成，以及 `config.py` 的初始建设和协调维护。B 负责 CI 工作流与接口契约维护，C 协助接入 CI。跨成员修改依照 Issue 与 PR 流程。
 - **每个人**至少交付一个 Python 主模块、一个测试文件、2 个 PR 和 1 次他人 PR Review。
 - 审核轮换建议为 B 审 A、C 审 B、D 审 C、A 审 D。复杂代码可增加第二位审核人。当前项目负责人兼任 A/C，同一人不能以另一角色计为独立审查。每个 PR 至少由一位非作者审查。原定每人贡献要求保留，兼任角色时如何计入四人及课程贡献由团队确认。
-- 公共模块（`config.py`、`pyproject.toml`、`docs`、CI）修改前必须在 Issue 中通知所有人。各模块统一导入 `config.py` 的 `CITY_CONFIG`，城市项使用 `name`、`latitude`、`longitude`、`timezone`。数据库路径拟由 C 统一管理，建议使用 `DB_PATH: pathlib.Path`。名称、类型及默认路径由 C/B 在实现前确认。
+- 公共模块（`config.py`、`pyproject.toml`、`docs`、CI）修改前必须在 Issue 中通知所有人。各模块统一导入 `config.py` 的 `CITY_CONFIG`，城市项使用 `name`、`latitude`、`longitude`、`timezone`。C 维护 `DB_PATH: pathlib.Path`、默认库位置及初始化，按[接口契约 §2.5](../contracts/01_INTERFACE_CONTRACT.md#25-sqlite-工作路径与初始化)执行。
+
+以下工作分别建 Issue，可在依赖齐备后独立提交 PR。
+
+| 负责人 | 交付 | 验收及依赖 |
+|---|---|---|
+| B | `analytics.py` 与分析测试 | AC-01～AC-05，使用标准记录 fixture，可独立于 cleaner 实现 |
+| C | `pipeline.py` 与流程测试 | PC-01～PC-03，先用 mock 验证 A/B/C 调用顺序，再联调 |
+| A | `scripts/refresh.py` 与任务计划 | CLI-01，使用 C 的刷新入口 |
+| B | 最小 CI 工作流 | 首个功能 PR 合并前验证 pytest 和 Ruff，依赖 C 提供安装配置 |
 
 ## 3. 仓库目录（标准 `src` 布局）
+
+下列为交付时的目标结构，架构说明及任务计划说明随相关功能落地。
 
 ```text
 opendata-lab/
@@ -53,7 +64,8 @@ opendata-lab/
 │   ├── test_analytics.py
 │   ├── test_repository.py
 │   ├── test_dashboard.py
-│   └── test_pipeline.py
+│   ├── test_pipeline.py
+│   └── test_refresh_cli.py
 ├── docs/
 │   ├── README.md                        # 文档索引
 │   ├── contracts/
@@ -87,14 +99,14 @@ python -m venv .venv
 
 **基础要求：**
 
-1. Python 最低建议 3.12；四人保持一致的小版本范围及依赖锁定策略。
+1. 项目以 Python 3.12 为最低版本，`pyproject.toml` 声明最低版本、运行依赖和 `dev` 测试依赖。团队使用与 CI 一致的 Python 小版本。
 2. 统一 UTF-8；缩进 **4 空格**；文件名和函数名 `snake_case`；类名 `PascalCase`；常量 `UPPER_SNAKE_CASE`。
-3. 五个核心接口及契约明确的公共辅助接口须写类型注解和 docstring，遵守契约所列参数和返回类型。
+3. 七个公共接口须写类型注解和 docstring，遵守契约所列参数和返回类型。
 4. 单个函数尽量只负责一件事；可分出校验、转换、日志等内部辅助函数。
 5. 不允许使用裸 `except:`；捕获明确异常并记录必要上下文，无法恢复的异常重新抛出。
 6. 公共函数不得使用 `print()` 代替错误处理；业务日志采用 `logging`，Streamlit 页面使用 `st.error()` 提示用户。
 7. 所有数据库 SQL 使用参数化查询；不提交口令、Token、私密配置。
-8. 跨层调用使用五个核心接口及契约明确的公共辅助接口，依赖方向见[接口契约 §4](../contracts/01_INTERFACE_CONTRACT.md#4-主流程与公共辅助接口拟议)。A/D 共用 `refresh_city()`，D 使用 C 的查询结果调用 `summarize_forecast()`。禁止跨层访问私有函数、传递 DataFrame、Timestamp、NaN 或 NumPy 标量。B、D 等模块可在内部使用 Pandas。
+8. 跨层调用使用七个公共接口，依赖方向见[接口契约 §4](../contracts/01_INTERFACE_CONTRACT.md#4-主流程与公共辅助接口)。A/D 共用 `refresh_city()`，D 使用 C 的查询结果调用 `summarize_forecast()`。禁止跨层访问私有函数、传递 DataFrame、Timestamp、NaN 或 NumPy 标量。B、D 等模块可在内部使用 Pandas。
 9. 不将数据库文件、缓存、虚拟环境、临时 CSV、日志或编辑器工作目录提交到 Git。
 10. 每次提交前运行 `ruff check .` 与 `python -m pytest -q`。引导期尚无可运行的检查时按 §6.2 记录。
 
@@ -140,7 +152,7 @@ git commit -m "feat(collector): add forecast request [OD-06]"
 git push -u origin feature/OD-06-collector
 ```
 
-功能 PR 以 `develop` 为目标，合并须满足 §6.2。对尚未合入的原文 PR 做独立文档修订时，可向原文分支发起堆叠 PR，在描述中标注依赖与合并顺序。`main` 只接收测试通过的 `develop` 版本。推荐为 `main` 和 `develop` 配置分支保护（审核、状态检查、禁止 force push）。GitHub 规则可参考 <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches>。
+功能 PR 和正式规范 PR 以 `develop` 为目标，合并须满足 §6.2。确有前置 PR 时，在描述中标注依赖与合并顺序。`main` 只接收测试通过的 `develop` 版本。推荐为 `main` 和 `develop` 配置分支保护（审核、状态检查、禁止 force push）。GitHub 规则可参考 <https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches>。
 
 **提交格式建议：** `type(scope): 简要说明 [OD-xx]`，常用 `type`：`feat`、`fix`、`test`、`docs`、`refactor`、`chore`。
 
@@ -217,7 +229,7 @@ Closes #<实际 GitHub Issue 编号>
 ### 7.1 测试层次
 
 - **单元测试：** 每位成员对自己模块的正常、异常和边界条件负责；使用 `pytest`。
-- **接口契约测试：** 适用的模块测试随开发提交。最终发布须通过[接口契约 §6](../contracts/01_INTERFACE_CONTRACT.md#6-契约测试与最小验收)的 CT-01～CT-20、AC-01～AC-05、PC-01～PC-03、RC-01～RC-04，并完成模拟联调。契约行为变更同步相应测试。
+- **接口契约测试：** 适用的模块测试随开发提交。最终发布须通过[接口契约 §6](../contracts/01_INTERFACE_CONTRACT.md#6-契约测试与最小验收)的 CT-01～CT-20、AC-01～AC-05、PC-01～PC-03、RC-01～RC-05、CLI-01、UI-01 和 CSV-01，并完成模拟联调。契约行为变更同步相应测试。
 - **集成测试：** C 负责 A→B→C 完整链路，D 与 C 共同验证 C→D 页面；CI 默认不联网。
 - **人工演示：** 四人分别使用不同城市/日期筛选，测试刷新按钮、空数据、CSV 下载。
 
@@ -243,10 +255,10 @@ C 在初始化阶段提供安装配置和测试依赖，B 在首个功能 PR 合
 
 | 周次 | 本周交付 | 最低检查点 |
 |---|---|---|
-| Week 1 | 工程骨架、契约和样本 | 四人能 clone、安装、运行最小项目，确认后冻结五个核心签名 |
+| Week 1 | 工程骨架、契约和样本 | 四人能 clone、安装、运行最小项目，确认后冻结七个公共签名 |
 | Week 2 | A/B/C/D 核心代码与测试 | 每人完成独立 PR，模块与模拟数据契约一致 |
 | Week 3 | 主流程、查询筛选、图表 | 模拟数据联调通过；真实网络请求也已手动验证 |
-| Week 4 | CLI、任务计划、CI、CSV、演示 | §7.1 最终验收通过，四人贡献证据齐全 |
+| Week 4 | 任务计划、CSV、演示与 CI 收尾 | §7.1 最终验收通过，四人贡献证据齐全 |
 
 **每周同步会 30 分钟：** 每人演示一个可运行结果，说清已完成、阻塞、下一步；所有阻塞在 Issue 留言，24 小时内应有人回应。
 
@@ -269,7 +281,7 @@ C 在初始化阶段提供安装配置和测试依赖，B 在首个功能 PR 合
 - Windows 开发统一使用 PowerShell 或 VS Code 终端；Python 解释器必须指向项目的 `.venv`。
 - README 中分别列出 Windows 命令，不混用 Linux 的 `source .venv/bin/activate`。
 - 路径尽量使用 `pathlib.Path`，不要把某个成员机器上的 `C:\\Users\\...` 写死进代码。
-- Windows 计划任务由 A 在第 4 周实现，通过 `scripts/refresh.py` 调用 C 的 `pipeline.refresh_city()`；脚本应使用项目环境中的 Python 完整路径执行。
+- Windows 计划任务由 A 在第 4 周接入，使用项目环境中的 Python 与脚本的绝对路径，周期、退出码和日志按[接口契约 §4.4](../contracts/01_INTERFACE_CONTRACT.md#44-定时刷新与-csv-导出)验收。
 - `.gitignore` 至少包含：`.venv/`、`__pycache__/`、`.pytest_cache/`、`.ruff_cache/`、`.env`、`data/*.db`、`data/*.sqlite*`、`*.log`。
 
 ## 11. 四人启动确认清单
@@ -278,7 +290,7 @@ C 在初始化阶段提供安装配置和测试依赖，B 在首个功能 PR 合
 - [ ] 项目统一选择 Python 3.12+；四人各自在本地成功安装依赖。
 - [ ] `docs/contracts/01_INTERFACE_CONTRACT.md` 和 `docs/standards/02_TEAM_DEVELOPMENT_STANDARD.md` 入库并提交审查。
 - [ ] B 给出统一原始样本和标准输出样例。
-- [ ] C 配置 `src` 包导入、可编辑安装和 `dev` 依赖，协调公共城市配置、SQLite 路径及集成测试基础。
+- [ ] C 配置 `src` 包导入、可编辑安装和 `dev` 依赖，落实公共城市配置、SQLite 路径及初始化和集成测试基础。
 - [ ] A/D 在未完成真实模块时使用 fixture/mock 开发，不等待他人。
 - [ ] GitHub 已启用 Issues、PR、`develop` 分支，B 已在首个功能 PR 合并前接入最小 CI。
 
