@@ -5,7 +5,7 @@
 > 制定日期：2026-10-28  
 > 状态：**待四人确认后冻结**  
 > 适用范围：OpenData Lab 1.0，四人团队 A / B / C / D  
-> 关联文件：《OpenData Lab 1.0 四人协作开发任务书》及[团队开发规范（`docs/02_TEAM_DEVELOPMENT_STANDARD.md`）](02_TEAM_DEVELOPMENT_STANDARD.md)
+> 关联文件：《OpenData Lab 1.0 四人协作开发任务书》及[团队开发规范（`docs/standards/02_TEAM_DEVELOPMENT_STANDARD.md`）](../standards/02_TEAM_DEVELOPMENT_STANDARD.md)
 >
 > **优先级：** 若本文件与旧任务书中的第 4 节、聊天中的教学示例有冲突，以本文件为准。
 >
@@ -390,7 +390,7 @@ count = save_forecast(records)
 | RC-03 | 合法部分更新 | 旧 28/21，新 29/`None`，结果为 29/21，更新处理时间，保留其他旧非空指标 |
 | RC-04 | 冲突导致整批回滚 | 在有效更新、新增与温度冲突同批时，确认无新增，已存数据及处理时间保持原值 |
 
-RC 用例放在 `tests/test_repository.py`。PC 不连接真实网络。最终发布须通过 CT-01～CT-20、AC-01～AC-05、PC-01～PC-03 和 RC-01～RC-04，并完成模拟联调。早期和单模块 PR 的门槛见[团队开发规范 §7](02_TEAM_DEVELOPMENT_STANDARD.md#7-测试规范)，初期 PR 的审查和引导期规则见[团队开发规范 §6.2](02_TEAM_DEVELOPMENT_STANDARD.md#62-pr-格式)。
+RC 用例放在 `tests/test_repository.py`。PC 不连接真实网络。最终发布须通过 CT-01～CT-20、AC-01～AC-05、PC-01～PC-03 和 RC-01～RC-04，并完成模拟联调。早期和单模块 PR 的门槛见[团队开发规范 §7](../standards/02_TEAM_DEVELOPMENT_STANDARD.md#7-测试规范)，初期 PR 的审查和引导期规则见[团队开发规范 §6.2](../standards/02_TEAM_DEVELOPMENT_STANDARD.md#62-pr-格式)。
 
 ## 7. 接口变更控制（必须遵守）
 

@@ -4,7 +4,7 @@
 > 版本：v1.0.0  
 > 日期：2026-10-28  
 > 状态：待四人确认  
-> **依赖：** [接口契约（`docs/01_INTERFACE_CONTRACT.md`）](01_INTERFACE_CONTRACT.md)，接口行为以契约为准。
+> **依赖：** [接口契约（`docs/contracts/01_INTERFACE_CONTRACT.md`）](../contracts/01_INTERFACE_CONTRACT.md)，接口行为以契约为准。
 >
 > 本次修订中的职责及验收调整待团队审查。
 
@@ -55,8 +55,11 @@ opendata-lab/
 │   ├── test_dashboard.py
 │   └── test_pipeline.py
 ├── docs/
-│   ├── 01_INTERFACE_CONTRACT.md          # 权威接口契约
-│   ├── 02_TEAM_DEVELOPMENT_STANDARD.md   # 权威开发规范
+│   ├── README.md                        # 文档索引
+│   ├── contracts/
+│   │   └── 01_INTERFACE_CONTRACT.md      # 权威接口契约
+│   ├── standards/
+│   │   └── 02_TEAM_DEVELOPMENT_STANDARD.md # 权威开发规范
 │   ├── architecture.md
 │   └── windows-scheduler.md
 ├── .github/
@@ -91,7 +94,7 @@ python -m venv .venv
 5. 不允许使用裸 `except:`；捕获明确异常并记录必要上下文，无法恢复的异常重新抛出。
 6. 公共函数不得使用 `print()` 代替错误处理；业务日志采用 `logging`，Streamlit 页面使用 `st.error()` 提示用户。
 7. 所有数据库 SQL 使用参数化查询；不提交口令、Token、私密配置。
-8. 跨层调用使用五个核心接口及契约明确的公共辅助接口，依赖方向见[接口契约 §4](01_INTERFACE_CONTRACT.md#4-主流程与公共辅助接口拟议)。A/D 共用 `refresh_city()`，D 使用 C 的查询结果调用 `summarize_forecast()`。禁止跨层访问私有函数、传递 DataFrame、Timestamp、NaN 或 NumPy 标量。B、D 等模块可在内部使用 Pandas。
+8. 跨层调用使用五个核心接口及契约明确的公共辅助接口，依赖方向见[接口契约 §4](../contracts/01_INTERFACE_CONTRACT.md#4-主流程与公共辅助接口拟议)。A/D 共用 `refresh_city()`，D 使用 C 的查询结果调用 `summarize_forecast()`。禁止跨层访问私有函数、传递 DataFrame、Timestamp、NaN 或 NumPy 标量。B、D 等模块可在内部使用 Pandas。
 9. 不将数据库文件、缓存、虚拟环境、临时 CSV、日志或编辑器工作目录提交到 Git。
 10. 每次提交前运行 `ruff check .` 与 `python -m pytest -q`。引导期尚无可运行的检查时按 §6.2 记录。
 
@@ -187,7 +190,7 @@ Closes #<实际 GitHub Issue 编号>
 
 ## 接口契约变化
 - [ ] 无变化
-- [ ] 有变化，已更新 docs/01_INTERFACE_CONTRACT.md，并注明测试同步情况及受影响成员的评审状态
+- [ ] 有变化，已更新 docs/contracts/01_INTERFACE_CONTRACT.md，并注明测试同步情况及受影响成员的评审状态
 
 ## 自测结果
 - [ ] python -m pytest -q 通过
@@ -214,7 +217,7 @@ Closes #<实际 GitHub Issue 编号>
 ### 7.1 测试层次
 
 - **单元测试：** 每位成员对自己模块的正常、异常和边界条件负责；使用 `pytest`。
-- **接口契约测试：** 适用的模块测试随开发提交。最终发布须通过[接口契约 §6](01_INTERFACE_CONTRACT.md#6-契约测试与最小验收)的 CT-01～CT-20、AC-01～AC-05、PC-01～PC-03、RC-01～RC-04，并完成模拟联调。契约行为变更同步相应测试。
+- **接口契约测试：** 适用的模块测试随开发提交。最终发布须通过[接口契约 §6](../contracts/01_INTERFACE_CONTRACT.md#6-契约测试与最小验收)的 CT-01～CT-20、AC-01～AC-05、PC-01～PC-03、RC-01～RC-04，并完成模拟联调。契约行为变更同步相应测试。
 - **集成测试：** C 负责 A→B→C 完整链路，D 与 C 共同验证 C→D 页面；CI 默认不联网。
 - **人工演示：** 四人分别使用不同城市/日期筛选，测试刷新按钮、空数据、CSV 下载。
 
@@ -251,7 +254,7 @@ C 在初始化阶段提供安装配置和测试依赖，B 在首个功能 PR 合
 
 ## 9. 契约变更与冲突处理
 
-接口变化一律遵守[接口契约 §7](01_INTERFACE_CONTRACT.md#7-接口变更控制必须遵守)的提案和审批流程。出现以下情况时应停止盲目合并：
+接口变化一律遵守[接口契约 §7](../contracts/01_INTERFACE_CONTRACT.md#7-接口变更控制必须遵守)的提案和审批流程。出现以下情况时应停止盲目合并：
 
 - A 将返回值 `dict` 改成 `list[dict]`；
 - B 将数据输出改成 `pd.DataFrame`，或改了字段名；
@@ -273,7 +276,7 @@ C 在初始化阶段提供安装配置和测试依赖，B 在首个功能 PR 合
 
 - [ ] 四人确认成员 A/B/C/D 的真实负责人。
 - [ ] 项目统一选择 Python 3.12+；四人各自在本地成功安装依赖。
-- [ ] `docs/01_INTERFACE_CONTRACT.md` 和 `docs/02_TEAM_DEVELOPMENT_STANDARD.md` 入库并提交审查。
+- [ ] `docs/contracts/01_INTERFACE_CONTRACT.md` 和 `docs/standards/02_TEAM_DEVELOPMENT_STANDARD.md` 入库并提交审查。
 - [ ] B 给出统一原始样本和标准输出样例。
 - [ ] C 配置 `src` 包导入、可编辑安装和 `dev` 依赖，协调公共城市配置、SQLite 路径及集成测试基础。
 - [ ] A/D 在未完成真实模块时使用 fixture/mock 开发，不等待他人。
@@ -281,4 +284,4 @@ C 在初始化阶段提供安装配置和测试依赖，B 在首个功能 PR 合
 
 ---
 
-**适用原则：** 本文件规定团队工作方式；涉及字段、函数、异常、排序、数据写入行为时，统一引用[接口契约（`docs/01_INTERFACE_CONTRACT.md`）](01_INTERFACE_CONTRACT.md)，不在群聊中重复定义另一套接口。
+**适用原则：** 本文件规定团队工作方式；涉及字段、函数、异常、排序、数据写入行为时，统一引用[接口契约（`docs/contracts/01_INTERFACE_CONTRACT.md`）](../contracts/01_INTERFACE_CONTRACT.md)，不在群聊中重复定义另一套接口。
