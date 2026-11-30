@@ -8,6 +8,8 @@ OpenData Lab 是一个面向四人小组的 Python 学习项目。团队计划�
 
 首版计划使用 [Open-Meteo](https://open-meteo.com/en/docs) 的每日预报，覆盖广州、北京和上海，展示每日最高温、最低温和降水量。仓库目前处于初始化阶段，下文是开发计划。
 
+接口契约与团队开发规范见[文档索引](docs/README.md)。
+
 ### 数据流程
 
 1. **采集** — 按城市请求 Open-Meteo API，获取原始 JSON，处理请求超时和异常响应。
@@ -40,6 +42,8 @@ A collaborative Python project for automated weather data collection, cleaning, 
 OpenData Lab is a learning project for four Python teammates. The team will practice API requests, data validation, database access, dashboard development, and collaboration through GitHub branches and pull requests.
 
 The first version is planned around daily forecasts from [Open-Meteo](https://open-meteo.com/en/docs) for Guangzhou, Beijing, and Shanghai. It will show daily high and low temperatures and precipitation. The repository is in the setup phase, and the sections below describe the development plan.
+
+See the [documentation index](docs/README.md) for the interface contract and team development standard.
 
 ### Data workflow
 
