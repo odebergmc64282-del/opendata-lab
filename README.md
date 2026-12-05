@@ -2,6 +2,12 @@
 
 [中文](#中文) · [English](#english)
 
+### 项目规范 / Project standards
+
+[接口契约 / Interface contract](https://github.com/odebergmc64282-del/opendata-lab/blob/07b03f025b7556535f141eb31e751b1880a008c4/docs/contracts/01_INTERFACE_CONTRACT.md) · [团队开发规范 / Team development standard](https://github.com/odebergmc64282-del/opendata-lab/blob/07b03f025b7556535f141eb31e751b1880a008c4/docs/standards/02_TEAM_DEVELOPMENT_STANDARD.md) · [文档索引 / Documentation index](https://github.com/odebergmc64282-del/opendata-lab/blob/07b03f025b7556535f141eb31e751b1880a008c4/docs/README.md)
+
+以上为 [PR #8](https://github.com/odebergmc64282-del/opendata-lab/pull/8) 的待审版本，尚未冻结。 / These are review drafts, not finalized standards.
+
 ## 中文
 
 OpenData Lab 是一个面向四人小组的 Python 学习项目。团队计划把公开天气预报做成一个可定期刷新的小应用，练习 API 请求、数据清洗、SQLite 读写、Streamlit 展示，以及通过 GitHub 分支和 Pull Request 协作。
